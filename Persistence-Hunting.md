@@ -2339,7 +2339,7 @@ Hunt-Persistence -ComputerName "DC01" -Credential $cred
 
 ---
 
-### Filtering Logic Deep Dive
+### Filtering Logic 
 
 #### Mode-Based Filtering Matrix
 
@@ -2388,30 +2388,6 @@ Hunt-Persistence -ComputerName "DC01" -Credential $cred
    - Target contains suspicious IOCs
    - Target in suspicious paths
 
----
-
-### Performance Optimizations
-
-#### Efficient Registry Enumeration
-- Single pass through `HKEY_USERS` for all user hives
-- Caching of system hive reference
-- Reusable `$systemAndUsersHives` array
-
-#### Smart File Hash Calculation
-- Only calculates hash if file accessible
-- Graceful error handling prevents scan interruption
-- Returns error states instead of exceptions
-
-#### Registry Hive Mounting Optimization
-- Tracks mounted hives in `$script:mountedHives`
-- Garbage collection before dismount
-- Retry logic with progressive delays
-- Graceful degradation on dismount failure
-
-#### Command-Line Parsing Efficiency
-- Regex compiled patterns for speed
-- Early exit on match (short-circuit evaluation)
-- Environment variable expansion cached
 
 ---
 
@@ -2479,20 +2455,6 @@ $results | Where-Object { $_.Flag -like "*SUS_STRING*" } |
     Export-Csv suspicious-only.csv
 ```
 
-### Baseline and Diff Operations
-
-```powershell
-# Create baseline of clean system
-Hunt-Persistence -All -OutputCSV baseline.csv
-
-# Daily scan for changes
-Hunt-Persistence -DiffCSV baseline.csv -OutputCSV changes.csv
-
-# Alert on new persistence
-$new = Hunt-Persistence -DiffCSV baseline.csv -PassThru
-if ($new) { Send-AlertEmail $new }
-```
-
 ### Advanced Filtering
 
 ```powershell
@@ -2520,26 +2482,6 @@ Hunt-Persistence -Aggressive -LoadHives `
     -OutputCSV report.csv
 ```
 
-### Remote Hunting
-
-```powershell
-# Single remote computer
-Hunt-Persistence -ComputerName "DC01" -OutputCSV dc01-scan.csv
-
-# Multiple computers
-$computers = @("DC01", "DC02", "WEB01", "SQL01")
-Hunt-Persistence -ComputerName $computers -OutputCSV domain-scan.csv
-
-# From Active Directory
-$dcs = Get-ADComputer -Filter {OperatingSystem -like "*Server*"} | 
-    Select-Object -ExpandProperty Name
-Hunt-Persistence -ComputerName $dcs -All -OutputCSV server-audit.csv
-
-# Parallel execution with batching (custom wrapper)
-$computers | ForEach-Object -Parallel {
-    Hunt-Persistence -ComputerName $_ -OutputCSV "scan-$_.csv"
-} -ThrottleLimit 10
-```
 
 ### Focused Technique Hunting
 
@@ -2578,77 +2520,6 @@ if ($results) {
 
 ---
 
-## Comparison with Original PersistenceSniper
-
-### Major Enhancements
-
-| Feature | Original PersistenceSniper | Hunt-Persistence |
-|---------|---------------------------|------------------|
-| **Codebase Size** | ~3,500 lines | ~7,000+ lines |
-| **Detection Modes** | Single mode | 3 modes (Auto/Aggressive/All) |
-| **Custom IOCs** | Not available | `-Search` parameter |
-| **Baseline Comparison** | Not available | `-DiffCSV` parameter |
-| **Exclusion Filtering** | Not available | `-Exclude` parameter |
-| **Output Options** | Console + CSV | Console + CSV + PassThru + Quiet |
-| **LNK Analysis** | Not available | Full target resolution & hashing |
-| **Command Parsing** | Basic | 20+ patterns with fallback |
-| **Signature Details** | Basic status | Full certificate chain with expiration |
-| **Network Detection** | Not available | Built-in URL/IP/domain detection |
-| **Encoding Detection** | Not available | Base64/Hex/PowerShell encoding detection |
-| **Hive Mounting** | Not available | `-LoadHives` for inactive profiles |
-| **Status Information** | Not available | Service/task state tracking |
-| **Advanced App Paths** | Basic filtering | Name-matching with whitelist |
-| **GhostTask Detection** | Basic | Advanced binary parsing |
-| **RID Hijacking** | Basic | Byte-level registry validation |
-| **Error Handling** | Basic | Comprehensive with retry logic |
-
-### New Techniques Detected
-
-**Hunt-Persistence Exclusive:**
-1. RunEx and RunOnceEx keys
-2. Terminal Services Run paths
-3. Winlogon\System registry value
-4. LNK target analysis
-5. Enhanced GhostTask binary parsing
-6. Service/Task status tracking
-7. Advanced App Paths name validation
-
-### Improved Detection Logic
-
-**Registry Run Keys:**
-- **Original:** Flags all unsigned
-- **Hunt-Persistence:** Contextual filtering based on mode, skips safe executables in Auto mode
-
-**App Paths:**
-- **Original:** Basic signature check
-- **Hunt-Persistence:** Name-matching algorithm, known-good redirections whitelist
-
-**Accessibility Tools:**
-- **Original:** Basic signature check
-- **Hunt-Persistence:** Hash comparison with known LOLBins, expired certificate handling
-
-**Scheduled Tasks:**
-- **Original:** Basic enumeration
-- **Hunt-Persistence:** Enhanced with status, author, fallback to schtasks.exe, detailed filtering
-
-**ServiceDll:**
-- **Original:** Basic check
-- **Hunt-Persistence:** Dual validation (unsigned AND not builtin) in Auto mode
-
----
-
-## Best Practices
-
-### Baseline Creation
-
-```powershell
-# On clean, fully patched system
-Hunt-Persistence -All -LoadHives -OutputCSV baseline-gold.csv
-
-# Regular updates after approved changes
-Hunt-Persistence -All -OutputCSV baseline-$(Get-Date -f yyyy-MM-dd).csv
-```
-
 ### Incident Response
 
 ```powershell
@@ -2662,145 +2533,12 @@ Hunt-Persistence -Aggressive -Insane -LoadHives -More -OutputCSV incident-$(Get-
 Hunt-Persistence -Aggressive -Search @("apt29-tool", "cobalt-beacon") -More
 ```
 
-### Continuous Monitoring
-
-```powershell
-# Scheduled task (daily)
-Hunt-Persistence -DiffCSV C:\Baseline\baseline.csv -Quiet -OutputCSV C:\Logs\daily-$(Get-Date -f yyyy-MM-dd).csv
-
-# Alert on changes
-$new = Hunt-Persistence -DiffCSV baseline.csv -PassThru -Quiet
-if ($new.Count -gt 0) { 
-    # Trigger alert
-}
-```
-
-### Enterprise Deployment
-
-```powershell
-# Central collection
-$allComputers = Get-ADComputer -Filter * | Select -ExpandProperty Name
-$allResults = Hunt-Persistence -ComputerName $allComputers -All -PassThru
-
-# Analyze centrally
-$allResults | Group-Object Technique | Sort Count -Descending
-$allResults | Where Flag -ne "" | Export-Csv enterprise-findings.csv
-```
-
 ---
-
-## Limitations and Considerations
-
-### Performance
-
-- **Scheduled Tasks:** Very slow on systems with 1000+ tasks
-- **Registry Enumeration:** Can take 2-5 minutes with `-LoadHives`
-- **Remote Execution:** Network latency multiplies scan time
-- **GhostTask Detection:** Requires SYSTEM elevation (slower)
-
-**Mitigation:** Use `-PersistenceMethod` for targeted scans
-
-### False Positives
-
-| Technique | False Positive Risk | Mitigation |
-|-----------|---------------------|------------|
-| Scheduled Tasks | Very High | Use baseline comparison |
-| Windows Services | High | Use baseline comparison |
-| App Paths | Medium | Use Auto mode (name matching) |
-| Office Addins | Medium | Exclude known add-ins |
-| PowerShell Profiles | Low | Manual review recommended |
-| LSA Packages | Low | Generally accurate |
-
-### Permissions
-
-**Standard User:**
-- Most techniques detectable
-- Some registry keys inaccessible
-- Cannot mount hives
-
-**Administrator:**
-- Full detection capability
-- All registry keys accessible
-- Can mount hives with `-LoadHives`
-
-**SYSTEM:**
-- Required for: GhostTask, RID Hijacking
-- Automatic elevation attempted for these techniques
-- May fail in restricted environments
-
-### Platform Support
-
-**Supported:**
-- Windows 10 / 11
-- Windows Server 2016 / 2019 / 2022
-- PowerShell 5.1+
-
-**Partial Support:**
-- Windows 7 / 8.1 (most techniques work)
-- Windows Server 2012 R2 (scheduled task fallback may be needed)
-
-**Not Supported:**
-- PowerShell Core on Linux/Mac (Windows-specific techniques)
-- Windows XP / 2003 (untested, likely incompatible)
-
----
-
-## Troubleshooting
-
-### Common Issues
-
-**Issue:** "Cannot bind parameter 'ComputerName'"
-**Cause:** PowerShell remoting not enabled
-**Solution:** 
-```powershell
-Enable-PSRemoting -Force
-```
-
-**Issue:** No RID Hijacking or GhostTask results
-**Cause:** Requires SYSTEM privileges, elevation may have failed
-**Solution:** Run PowerShell as Administrator, check UAC settings
-
-**Issue:** Scheduled tasks not detected
-**Cause:** Get-ScheduledTask failed, fallback to schtasks.exe
-**Solution:** Check Windows Task Scheduler service status
-
-**Issue:** Registry access denied errors
-**Cause:** Insufficient permissions
-**Solution:** Run as Administrator
-
-**Issue:** Hive mounting fails
-**Cause:** User profile in use or file locked
-**Solution:** Ensure users logged off, reboot if necessary
-
 ### Verbose Debugging
 
 ```powershell
 # Enable verbose output
 Hunt-Persistence -Verbose
-
-# Check what's being searched
-Hunt-Persistence -Verbose -Search @("test") | Out-Null
-
-# Validate command-line parsing
-Hunt-Persistence -Verbose -PersistenceMethod RunAndRunOnce
-```
-
----
-
-## Future Enhancements (Roadmap)
-
-- [ ] WMI Filter and Binding enumeration
-- [ ] COM object hijacking detection
-- [ ] Print processor DLL detection
-- [ ] Kernel driver persistence
-- [ ] Browser extension persistence
-- [ ] VSS shadow copy analysis
-- [ ] Event log parser integration
-- [ ] SIEM export formats (Splunk, ELK)
-- [ ] Machine learning scoring
-- [ ] Threat intelligence integration
-- [ ] Real-time monitoring mode
-- [ ] GUI dashboard
 
 ---
 
@@ -2830,12 +2568,5 @@ Hunt-Persistence maintains the original Commons Clause license from PersistenceS
 
 ---
 
-## Contributing
 
-Contributions welcome! Areas of interest:
-- New persistence technique detection
-- False positive reduction
-- Performance optimization
-- Cross-platform support
-- Documentation improvements
 
