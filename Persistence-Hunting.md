@@ -329,7 +329,7 @@ The `Get-CombinedSignatureInfo` function provides detailed signing information:
 - Common technique: Set notepad.exe debugger to cmd.exe for UAC bypass
 
 **Filtering:**
-- Checks Value field against safe executable list
+
 - Flags unsigned debuggers
 - Flags any suspicious IOC match
 
