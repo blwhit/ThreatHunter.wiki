@@ -27,8 +27,6 @@
 - Includes ANY executable in user directories
 - Detects PowerShell/CMD execution patterns
 - Flags suspicious paths like `\Temp\`, `\AppData\`
-- Maximum detection sensitivity (high false positive rate)
-
 
 ### All Mode 
 
