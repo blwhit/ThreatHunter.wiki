@@ -1,19 +1,7 @@
 # Hunt-Persistence 
 
-### `Hunt-Persistence` is an advanced PowerShell DFIR (Digital Forensics and Incident Response) cmdlet designed for automated detection of 60 different Windows persistence techniques and over 85 detection rules. 
----
-This cmdlet is a fork of the PersistenceSniper `Find-AllPersistence` cmdlet, with substantial improvements in automatic detection logic, filtering capabilities, output flexibility, and more.
 
-**Key Improvements of Fork:**
-- **Network and encoding detection** automatically detect Base64, IPs, Domains, etc.
-- **Three distinct operational modes** (Auto, Aggressive, All) for fine-tuned detection
-- **Advanced automatic filtering** with multi-layered suspicious indicator detection
-- **Enhanced file handling** including LNK target resolution and command-line parsing
-- **Flexible output** with CSV export or PowerShell object return
-- **Improved signature validation** with detailed certificate information
-- **Custom search capability** for incident specific IOCs
-- **Exclusion filtering** for baseline comparison or trusted files
-- **Registry hive mounting** for comprehensive user profile analysis
+`Hunt-Persistence` is an advanced PowerShell DFIR (Digital Forensics and Incident Response) cmdlet designed for automated detection of 60 different Windows persistence techniques and over 85 detection rules. 
 
 ---
 
@@ -49,6 +37,19 @@ This cmdlet is a fork of the PersistenceSniper `Find-AllPersistence` cmdlet, wit
 - All persistence entries returned with populated Flag field
 - Enables manual analysis of all persistence points
 
+---
+This cmdlet is a fork of the PersistenceSniper `Find-AllPersistence` cmdlet, with substantial improvements in automatic detection logic, filtering capabilities, output flexibility, and more.
+
+**Key Improvements of Fork:**
+- **Network and encoding detection** automatically detect Base64, IPs, Domains, etc.
+- **Three distinct operational modes** (Auto, Aggressive, All) for fine-tuned detection
+- **Advanced automatic filtering** with multi-layered suspicious indicator detection
+- **Enhanced file handling** including LNK target resolution and command-line parsing
+- **Flexible output** with CSV export or PowerShell object return
+- **Improved signature validation** with detailed certificate information
+- **Custom search capability** for incident specific IOCs
+- **Exclusion filtering** for baseline comparison or trusted files
+- **Registry hive mounting** for comprehensive user profile analysis
 ---
 
 ## Core Detection Capabilities
@@ -382,7 +383,7 @@ The `Get-CombinedSignatureInfo` function provides detailed signing information:
 - Flags unsigned debuggers
 - Flags non-Microsoft signed executables
 - **Special handling:** Checks for suspicious paths in Auto mode
-- Validates against safe executable list
+
 
 **Aggressive Mode:**
 - Flags unsigned debuggers
@@ -755,7 +756,7 @@ The `Get-CombinedSignatureInfo` function provides detailed signing information:
 
 **Auto Mode:**
 - Flags unsigned executables
-- Validates each file against safe executable list
+
 
 **Aggressive Mode:**
 - Flags any present file
@@ -1000,7 +1001,7 @@ The `Get-CombinedSignatureInfo` function provides detailed signing information:
 
 **Auto Mode:**
 - Flags unsigned debuggers
-- Validates against safe executable list
+
 
 **Aggressive Mode:**
 - Flags any entry
@@ -1080,7 +1081,7 @@ The `Get-CombinedSignatureInfo` function provides detailed signing information:
 
 **Auto Mode:**
 - Flags services with unsigned executables
-- Validates PathName against safe executable list
+
 
 **Aggressive Mode:**
 - Same as Auto (lower threshold already applied)
