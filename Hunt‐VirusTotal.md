@@ -1,6 +1,6 @@
 # Hunt-VirusTotal 
 
-<img width="1101" height="497" alt="image" src="https://github.com/user-attachments/assets/60a2015c-3793-436b-88ba-b8dd89e675e3" />
+![image](https://github.com/user-attachments/assets/60a2015c-3793-436b-88ba-b8dd89e675e3)
 
 ## 📋 Parameters
 
