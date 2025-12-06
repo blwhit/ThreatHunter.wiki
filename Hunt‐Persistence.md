@@ -1688,13 +1688,13 @@ Hunt-Persistence -Aggressive -Exclude $exclude -OutputCSV "filtered.csv"
 ### Original Research
 **PersistenceSniper** by Federico @last0x00 Lagrasta - https://github.com/last-byte/PersistenceSniper
 
-### Detection Sources
+### Detection Sources from PersistenceSniper
 - **MITRE ATT&CK Framework** - https://attack.mitre.org
 - **Hexacorn Blog** (Beyond Good Ol' Run Key series) - https://www.hexacorn.com/blog
 - **Persistence Info Database** - https://persistence-info.github.io
 - **LOLBAs Project** - https://lolbas-project.github.io
 
-### Technique-Specific Research
+### Technique-Specific Research from PersistenceSniper
 - Windows Terminal Persistence - https://twitter.com/nas_bench/status/1550836225652686848
 - No Code Malware (Power Automate) - https://github.com/mbrg/defcon30/tree/main/No_Code_Malware
 - Suborner Attack - https://r4wsec.com/notes/the_suborner_attack/
@@ -1707,12 +1707,4 @@ Hunt-Persistence -Aggressive -Exclude $exclude -OutputCSV "filtered.csv"
 - AMSI Provider Persistence - https://b4rtik.github.io/posts/antimalware-scan-interface-provider-for-persistence/
 
 ### Hunt-Persistence Enhancements
-Extended detection logic with 60+ techniques | Advanced filtering algorithms (Auto/Aggressive/Insane/All modes) | Enhanced output capabilities (CSV, objects, console) | Improved error handling and performance | LNK analysis with target resolution and hash calculation | Command-line parsing with 20+ patterns | Encoding detection (Base64, hex, PowerShell encoded commands) | Network indicator extraction (IPs, domains, URLs) | Registry hive mounting for offline profile analysis | Custom IOC search with `-Search` (bypasses all filtering) | Exclusion filtering with `-Exclude`
-
-### License
-Hunt-Persistence maintains the original Commons Clause license from PersistenceSniper.
-
-### Credits
-**Original Work**: PersistenceSniper by Federico @last0x00 Lagrasta  
-**Extended Capabilities**: Hunt-Persistence enhancements for enterprise DFIR workflows  
-**Maintainer**: John (ThreatHunter module)
+Advanced filtering algorithms (Auto/Aggressive/Insane/All modes) | Enhanced output capabilities (CSV, objects, console) | Improved error handling and performance | LNK analysis with target resolution and hash calculation | Command-line parsing with 20+ patterns | Encoding detection (Base64, hex, PowerShell encoded commands) | Network indicator extraction (IPs, domains, URLs) | Registry hive mounting for offline profile analysis | Custom IOC search with `-Search` (bypasses all filtering) | Exclusion filtering with `-Exclude`
