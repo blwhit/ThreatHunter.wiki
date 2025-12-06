@@ -1,5 +1,4 @@
 ![image](https://github.com/user-attachments/assets/cf3fc5b3-d14b-4d09-a06d-580fce1990e9)
----
 
 Comprehensive Windows persistence detection across 60+ techniques including registry, services, WMI, scheduled tasks, and file system with intelligent auto/aggressive/insane/all filtering modes.
 
