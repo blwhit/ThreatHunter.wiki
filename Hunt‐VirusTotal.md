@@ -1,242 +1,219 @@
-![image](https://github.com/user-attachments/assets/60a2015c-3793-436b-88ba-b8dd89e675e3)
+![image](https://github.com/user-attachments/assets/e36912ca-5a68-4b20-b575-358fae5fdc61)
 
-Query VirusTotal and automatically upload unknown files, using PowerShell REST API calls.
+Analyze scheduled tasks, including metadata, execution details, triggers, and privileges.
 
 ---
+
 ## 📋 Parameters
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| **-FilePath** | String | Path to file for analysis (auto-calculates SHA256) |
-| **-Hash** | String | File hash to query (MD5/SHA1/SHA256 auto-detected) |
-| **-ApiKey** | String | VT API key (prompts if not provided, saved for session) |
-| **-Force** | Switch | Force upload even if file exists in VT database |
-| **-More** | Switch | Display all available VT fields and raw data |
-| **-UploadStatus** | Switch | Check analysis status by ID (use with -AnalysisId) |
-| **-AnalysisId** | String | Analysis ID to monitor (from previous upload) |
-| **-OutputCSV** | String | Export to CSV (file path or directory for auto-naming) |
-| **-PassThru** | Switch | Return PowerShell objects for scripting |
-| **-Quiet** | Switch | Suppress console output (use with -PassThru/-OutputCSV) |
-| **-ClearSavedKey** | Switch | Remove saved API key from session |
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `-Search` | String | "" | Wildcard pattern to filter tasks (searches names, paths, descriptions, executables, arguments, triggers) |
+| `-Path` | String | "" | Filter tasks by path. Use "\" for root-level only, or wildcards like "*Microsoft*" |
+| `-StartDate` | String | "" | Start date for filtering (relative: "7D", absolute: "2024-01-01", special: "now") |
+| `-EndDate` | String | "" | End date for filtering (same formats as StartDate, defaults to "now" if StartDate provided) |
+| `-IncludeDisabled` | Switch | False | Include disabled tasks in results |
+| `-SortOrder` | String | NewestFirst | Sort by task creation date: "NewestFirst" or "OldestFirst" |
+| `-More` | Switch | False | Display all fields including timestamps, hashes, triggers, working directory |
+| `-PassThru` | Switch | False | Return PowerShell objects instead of console output |
+| `-Quiet` | Switch | False | Suppress console output (use with -PassThru or -OutputCSV) |
+| `-OutputCSV` | String | "" | Export to CSV (file path or directory for auto-generated filename) |
 
 ---
 
 ## 🚀 Quick Examples
+
+#### Display all enabled tasks:
 ```powershell
-# Basic file analysis
-Hunt-VirusTotal -FilePath "C:\suspect\malware.exe"
+Hunt-Tasks
+```
 
-# Query by hash (any type)
-Hunt-VirusTotal -Hash "e3c925286ccafd07fb61bd6a12a2ee94"
+#### Show all tasks with full details:
+```powershell
+Hunt-Tasks -More
+```
 
-# Show all VT data fields
-Hunt-VirusTotal -Hash "abc123..." -More
+#### Search for suspicious tasks:
+```powershell
+Hunt-Tasks -Search "*powershell*" -More
+```
 
-# Force reanalysis
-Hunt-VirusTotal -FilePath "C:\file.exe" -Force
+#### Find recently modified tasks:
+```powershell
+Hunt-Tasks -StartDate "7D" -More
+```
 
-# Export to CSV
-Hunt-VirusTotal -Hash "abc123..." -OutputCSV "C:\Reports\"
+#### Date range filtering:
+```powershell
+Hunt-Tasks -StartDate "2024-12-01" -EndDate "2024-12-07" -More
+```
 
-# Silent automation
-$results = Hunt-VirusTotal -Hash "abc123..." -Quiet -PassThru
+#### List root-level tasks:
+```powershell
+Hunt-Tasks -Path "\" -PassThru
+```
 
-# Batch processing
-Get-Content hashes.txt | ForEach-Object {
-    Hunt-VirusTotal -Hash $_ -Quiet -PassThru
-}
+#### Export to CSV:
+```powershell
+Hunt-Tasks -OutputCSV "C:\DFIR\Analysis\" -More
+```
 
-# Monitor upload
-Hunt-VirusTotal -UploadStatus -AnalysisId "u-abc123xyz..."
+#### PowerShell pipeline object usage:
+```powershell
+$tasks = Hunt-Tasks -PassThru -Quiet
+```
 
-# Clear API key
-Hunt-VirusTotal -ClearSavedKey
+#### Sort by oldest first:
+```powershell
+Hunt-Tasks -SortOrder OldestFirst -More
 ```
 
 ---
 
 ## ⚡ Key Features
 
-### 🎯 Core Functionality
-- **Auto-detection workflow**: Queries hash first, uploads only if not found
-- **Hash type identification**: Automatically detects MD5 (32), SHA1 (40), SHA256 (64) by length
-- **Smart upload logic**: Calculates SHA256 from file, uploads, monitors analysis until complete
-- **Upload monitoring**: Real-time status polling (15s intervals, 5min timeout)
-- **Rate limit handling**: Auto-waits 60s on 429 errors and retries
+### 🔍 Task Analysis
+- **Task Metadata**: Name, path, state, author, description, runtime information
+- **Principal Analysis**: Run-as user (UserId/GroupId/Id), logon type, run level with privilege highlighting
+- **File Hashing**: SHA256 calculation for task files, executables, and script files
+- **Timestamp Tracking**: Task file created/modified dates with flexible filtering
+- **Script Detection**: Auto-extracts script files from arguments (.ps1, .vbs, .js, .bat, .cmd, .py, .rb, .pl)
+- **Path Resolution**: 5-step executable resolution with environment variable expansion
+- **Trigger Analysis**: Full trigger enumeration with detailed property display in -More mode
 
-### 📊 Rich Output
-- **Color-coded display**: Red (malicious), Yellow (suspicious), Green (clean)
-- **Detection breakdown**: Shows all AV engines with specific signatures
-- **Threat intelligence**: Names, tags, sandbox verdicts, reputation score
-- **Multiple formats**: Console display, CSV export, PowerShell objects
+### 📊 Output Formats
+- **Console Display**: Color-coded output with concise (default) or detailed (-More) views
+- **PowerShell Objects**: Structured objects via -PassThru for pipeline processing
+- **CSV Export**: Excel-compatible CSV with formula injection prevention and sanitization
+- **Silent Mode**: Suppress console output for automation with -Quiet
 
-### 🔐 Security & Reliability
-- **No module dependencies**: Pure PowerShell with native REST API calls
-- **Session API storage**: Key saved in `$Global:HuntVTApiKey` (not persisted to disk)
-- **CSV sanitization**: Formula injection protection, Excel cell limit handling
-- **Error handling**: Graceful failures for network issues, access denied, timeouts
-- **File size validation**: Prevents uploads >32MB (API limit)
-
-### 🛠️ Advanced Analysis
-- **Sandbox verdicts extraction**: Parses behavioral analysis from multiple sandboxes
-- **Signature verification**: Shows digital signature status and signer info
-- **Threat classification**: Popular labels, community tags, reputation scoring
-- **Detection engine details**: Individual results from each AV with `-More`
-- **Timestamp conversion**: Auto-converts Unix timestamps to readable UTC format
-- **Raw data access**: Full VT JSON response available via `.RawResponse` property
-
-### 🔄 Automation Features
-- **Batch processing support**: Silent mode with `-Quiet -PassThru` for loops
-- **Pipeline compatible**: Works with `Get-ChildItem`, `Get-Content`, etc.
-- **Object output**: Structured PSCustomObjects for filtering and analysis
-- **Progress tracking**: Visual progress bar for uploads and monitoring
-- **CSV auto-naming**: Timestamp-based filenames if directory provided
+### 🎯 Search & Filter
+- **Wildcard Search**: Searches across task names, paths, descriptions, executables, arguments, and trigger types
+- **Path Filtering**: Filter by task path with wildcard support, special handling for root-level tasks ("\")
+- **Date Range Filtering**: Filter by creation/modification date with flexible formats
+- **State Filtering**: Exclude disabled tasks by default (use -IncludeDisabled to show all)
+- **Flexible Sorting**: Sort by newest or oldest task creation date
 
 ---
 
 ## 📌 Requirements
 
-**Get API Key**: https://www.virustotal.com/gui/join-us  
-**Supported Hashes**: MD5, SHA1, SHA256  
-**Max File Size**: 32MB  
-**Rate Limits**: 4/min (free), 500/day, 1000 uploads/month  
-**No Dependencies**: Pure PowerShell REST calls  
 **PowerShell Version**: 5.0+  
-**Internet Access**: Required for VT API connectivity
+**Administrator**: Recommended for complete task enumeration  
+**No Dependencies**: Uses built-in ScheduledTasks module
 
 ---
 
-## 📈 Output Data
+## 📊 Output Data
 
-### Console Display
+### Default (Concise) Console Display
 ```
-SHA256 Hash      : e3c925286ccafd07fb61bd6a12a2ee94...
-Detections       : 45/73 malicious, 3 suspicious
-Filename         : malware.exe
-File Type        : Win32 EXE
-Size             : 524288 bytes (0.5 MB)
-Threat Names     : trojan.agent/gen
-Sandbox Verdicts : Zenbox: malicious
-Reputation       : -89
-First Seen       : 2024-11-15 08:23:45 UTC
-Last Analysis    : 2024-12-03 14:32:10 UTC
-Report URL       : https://www.virustotal.com/gui/file/...
-
---- Detection Engines ---
-Microsoft        : Trojan:Win32/Wacatac.B!ml
-Kaspersky        : HEUR:Trojan.Win32.Generic
+----------------------------------------
+Task Name    : Suspicious_Persistence
+Task Path    : \Microsoft\Windows\
+State        : Ready
+Run As       : SYSTEM
+Execute      : C:\Temp\malware.exe
+Arguments    : -enc <base64>
+SHA256       : e3c925286ccafd07fb61bd6a12a2ee94...
+Created      : 2024-12-01 14:30:22
 ```
 
-### PowerShell Object Properties
+### Extended (-More) Console Display
+Shows organized sections:
+- **Core Task Info**: Name, path, state, principal details (RunAs, LogonType, RunLevel)
+- **Task Metadata**: Author, description, last run, next run
+- **Task File Section**: Path, created, modified, SHA256
+- **Executable Section**: Execute path, arguments, SHA256, modified timestamp
+- **Script File Section**: Script path and SHA256 (if detected)
+- **Working Directory Section**: Path information
+- **Triggers Section**: Full trigger details with property-level display
+
+### PowerShell Object Properties (28 fields)
 ```powershell
-Hash, HashType, FilePath, Malicious, Suspicious, Undetected, Harmless, Total,
-Filename, FileType, Size, SizeMB, FirstSeen, LastAnalysis, Reputation, Tags,
-ThreatNames, SandboxVerdicts, SignatureInfo, DetectionResults, ReportURL,
-MD5, SHA1, SHA256, RawResponse
+TaskName, TaskPath, State, RunAsUser, LogonType, RunLevel, Author, Description,
+LastRunTime, NextRunTime, TaskFilePath, TaskFileExists, TaskFileSHA256,
+TaskFileCreated, TaskFileModified, ExecutablePath, ExecutableExists,
+ExecutableSHA256, ExecutableModified, Arguments, ScriptFilePath, ScriptFileExists,
+ScriptFileSHA256, WorkingDirectory, TriggerTypes, Triggers, Hostname
 ```
 
 ### CSV Export Fields
-All properties above exported with Excel-compatible sanitization (formula injection prevention, cell limit truncation, control character removal).
+All 28 properties exported with Excel-compatible sanitization:
+- Formula injection protection (escapes `=`, `@`, `+`, `-`)
+- Cell limit truncation (32,767 character Excel limit)
+- Control character removal
+- Auto-generated filenames: `Hunt-Tasks_Results_HOSTNAME_YYYYMMDD_HHmmss.csv`
 
 ---
 
-## 💡 Use Cases
+## 🔄 Date Filtering
 
-### Malware Triage
-```powershell
-# Quick check for known malware
-Hunt-VirusTotal -FilePath "C:\Downloads\suspicious.exe"
-```
+### Supported Formats
 
-### IOC Validation
-```powershell
-# Check hash list against VT
-$hashes = Get-Content "iocs.txt"
-$results = $hashes | ForEach-Object { 
-    Hunt-VirusTotal -Hash $_ -Quiet -PassThru
-    Start-Sleep 16  # Free tier: 4 req/min
-}
-$results | Where-Object { $_.Malicious -gt 0 }
-```
+**Relative Time** (from current time):
+- `"7D"` - 7 days ago
+- `"24H"` - 24 hours ago
+- `"30M"` - 30 minutes ago
 
-### Incident Response
-```powershell
-# Scan suspicious directory
-Get-ChildItem "C:\Temp\*.exe" | ForEach-Object {
-    $hash = (Get-FileHash $_.FullName).Hash
-    Hunt-VirusTotal -Hash $hash -OutputCSV ".\analysis.csv"
-}
-```
+**Absolute Date**:
+- `"2024-12-01"` - Specific date
+- `"2024-12-01 14:30:00"` - Date and time
 
-### Threat Hunting
-```powershell
-# Find files with high detection rates
-Hunt-VirusTotal -Hash "abc..." -PassThru | 
-    Where-Object { $_.Malicious -ge 5 -or $_.Reputation -lt -50 }
-```
+**Special Values**:
+- `"now"` - Current date/time
+
+### Date Filter Priority
+
+Tasks are filtered based on the first available date:
+1. **Task File Modified** (primary)
+2. **Task File Created** (secondary)
+3. **Last Run Time** (fallback)
+
+### Date Range Behavior
+- **StartDate only**: Filters from StartDate to now
+- **StartDate + EndDate**: Filters within specified range
+- **EndDate only**: Warning displayed, EndDate ignored
+- **Display**: Modified date shown in default output when date filtering is active
 
 ---
 
-## 🔧 Special Features
+## 🛠️ Technical Details
 
-### Upload Hash Warning
-For email files (`.eml`) and archives, VT may process contents differently, resulting in hash changes. Function handles this by:
-- Showing original hash
-- Displaying final processed hash
-- Retrieving report for actual analyzed file
+### Administrator Privileges
+- **Recommended**: Administrator rights for complete enumeration
+- **Warning**: Displays warning if not running elevated
+- **Impact**: Some tasks may be inaccessible without elevation
 
-### Hash Format Flexibility
-Accepts multiple input formats:
-```powershell
-"e3c925286ccafd07fb61bd6a12a2ee94"           # Clean
-"MD5: e3c925286ccafd07fb61bd6a12a2ee94"     # Prefixed
-"e3c925286ccafd07fb61bd6a12a2ee94.exe"      # With extension
-```
-Automatically strips non-hex characters and validates length.
+### Performance Optimizations
+- **Generic List**: Uses `[System.Collections.Generic.List[PSObject]]` for 10-240x faster collection building
+- **Progress reporting**: Updates every 10 tasks to minimize overhead
+- **SHA256 safeguards**: File size limits and error handling prevent performance issues
 
-### Smart API Key Management
-- First use: Prompts for key
-- Saves to: `$Global:HuntVTApiKey` (session only)
-- Reuse: Auto-loads saved key
-- Clear: `-ClearSavedKey` removes from memory
-- Security: Never written to disk
+### Sorting Logic
+**NewestFirst** (default):
+- Newest tasks first, uses DateTime.MinValue for null handling
+- Tasks without creation dates appear last
 
----
+**OldestFirst**:
+- Oldest tasks first, uses DateTime.MaxValue for null handling
+- Tasks without creation dates appear first
 
-## ⚙️ Technical Details
-
-### Rate Limit Handling
-- **Free tier**: 4 requests/minute, 500/day, 1000 uploads/month
-- **429 response**: Auto-waits 60 seconds and retries
-- **Best practice**: Add 16-second delay between bulk queries
-
-### Error Codes
-- **401**: Invalid API key
-- **403**: Insufficient permissions
-- **404**: Hash not found (triggers upload if file provided)
-- **429**: Rate limit exceeded (auto-handled)
-
-### Upload Process
-1. Validates file size (<32MB)
-2. Creates multipart form with boundary
-3. Uploads to VT
-4. Polls analysis status every 15 seconds
-5. Retrieves final report when complete
-6. Displays/exports results
-
-### Timeout Values
-- **Query**: 30 seconds
-- **Upload**: 60 seconds
-- **Monitoring**: 5 minutes (300s with 15s intervals)
+### Path Filtering
+- Use `"\"` for root-level tasks only (no subdirectories)
+- Wildcards supported: `"*Microsoft*"` matches any path containing "Microsoft"
+- Case-insensitive matching
 
 ---
 
-## 🐛 Troubleshooting
+## 📝 Notes
 
-| Issue | Solution |
-|-------|----------|
-| Cannot reach VT | Check internet, firewall, proxy settings |
-| Authentication failed | Verify API key at virustotal.com/gui/join-us |
-| Rate limit exceeded | Wait 60s (auto-handled) or upgrade to premium |
-| File too large | VT limit: 32MB (use web interface for larger files) |
-| Upload timeout | Check manually via URL provided in output |
+- Disabled tasks excluded by default to focus on active tasks
+- Search is case-insensitive and supports wildcards
+- All timestamps displayed in `yyyy-MM-dd HH:mm:ss` format
+- CSV export always includes all fields regardless of -More switch
+- PassThru objects always include all properties regardless of -More switch
+- Path filter "\" is special case for root-level tasks only
+- Empty trigger types automatically filtered from output
+- Internal CIM properties hidden from trigger display
+- Modified date only shown in default output when date filtering is active
