@@ -1,5 +1,5 @@
 
-![image](https://github.com/user-attachments/assets/52b4e90a-6477-4234-b856-434666ffbdfd)
+![image](https://github.com/user-attachments/assets/d16c15d6-18d8-41ae-8023-d4c86ac77594)
 
 Extract and analyze browser history and extensions, with intelligent caching and CSV export across all profiles.
 
