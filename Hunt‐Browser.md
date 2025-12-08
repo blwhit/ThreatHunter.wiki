@@ -39,6 +39,7 @@ Hunt-Browser -LoadTool -SkipConfirmation
 
 # Subsequent searches use cache automatically
 Hunt-Browser -Search "www.badguy.xyz"
+Hunt-Browser -StartDate "7D"
 ```
 
 **List All browsing history entries:**
