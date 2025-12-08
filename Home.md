@@ -1,1 +1,1 @@
-PS-DFIR-Hunter wiki
+ThreatHunter
