@@ -8,9 +8,9 @@ Extract and analyze browser history and extensions, with intelligent caching and
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `-Auto` | Switch | Default | Detects suspicious patterns using predefined IOCs and TLDs |
+| `-Auto` | Switch | - | Detects suspicious patterns using predefined IOCs and TLDs |
 | `-Aggressive` | Switch | - | Broader detection including aggressive string patterns |
-| `-All` | Switch | - | Returns all discovered artifacts without filtering |
+| `-All` | Switch | Default | Returns all discovered artifacts without filtering (default mode) |
 | `-LoadTool` | Switch | - | Uses BrowsingHistoryView (NirSoft) for comprehensive extraction with caching (RECOMMENDED!)|
 | `-Extensions` | Switch | - | Enumerates all installed browser extensions and metadata |
 | `-LoadToolPath` | String | "" | Path to local BrowsingHistoryView.exe or CSV output directory for History |
@@ -39,12 +39,12 @@ Hunt-Browser -LoadTool -SkipConfirmation
 
 # Subsequent searches use cache automatically
 Hunt-Browser -Search "www.badguy.xyz"
-Hunt-Browser -StartDate "7D" -All
+Hunt-Browser -StartDate "7D" 
 ```
 
 **List All browsing history entries:**
 ```powershell
-Hunt-Browser -All
+Hunt-Browser 
 ```
 
 **Enumerate all browser extensions:**
@@ -68,7 +68,7 @@ Hunt-Browser -StartDate "2025-11-01" -EndDate "2025-11-15"
 Hunt-Browser -LoadCSVPath "C:\Reports\BrowsingHistory.csv" -Search "phishing.com"
 ```
 
-**Basic Auto-Mode scan:**
+**Filtered Auto-Mode scan:**
 ```powershell
 Hunt-Browser -Auto
 ```
@@ -96,6 +96,7 @@ Hunt-Browser -LoadTool -SkipConfirmation -OutputCSV "C:\Reports\"
 ### Operation Modes
 - **Native Mode** - Raw string extraction directly from browser SQLite databases
 - **```LoadTool``` Mode** - Uses BrowsingHistoryView for comprehensive history with persistent caching
+- **Default Behavior** - Runs in All mode, returning all artifacts without filtering
 
 ### Browser Support
 **Chromium-based**: Chrome, Edge, Brave, Opera, Opera GX, Vivaldi, Yandex, Maxthon, UC Browser, Comodo Dragon  
@@ -215,9 +216,21 @@ All properties with Excel-compatible sanitization:
 
 ## 🎯 Detection Modes
 
-### Auto Mode (Default)
+### All Mode (Default)
 
-**Command**: `Hunt-Browser` or `Hunt-Browser -Auto`
+**Command**: `Hunt-Browser` or `Hunt-Browser -All`
+
+**Behavior**:
+- Returns ALL discovered strings from browser databases or results from BrowsingHistoryView
+- No pattern-based filtering (except Search/Exclude parameters)
+- User performs manual triage
+- Default mode when no mode is specified
+
+---
+
+### Auto Mode
+
+**Command**: `Hunt-Browser -Auto`
 
 **Triggers**:
 - Suspicious string IOCs (pre-defined malware names and campaign indicators)
@@ -238,17 +251,6 @@ All properties with Excel-compatible sanitization:
 - Aggressive string patterns (expanded suspicious keyword list)
 - All suspicious TLDs from Auto mode
 - All network and filesystem detection from Auto mode
-
----
-
-### All Mode
-
-**Command**: `Hunt-Browser -All`
-
-**Behavior**:
-- Returns ALL discovered strings from browser databases or results from BrowsingHistoryView
-- No pattern-based filtering (except Search/Exclude parameters)
-- User performs manual triage
 
 
 ---
