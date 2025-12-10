@@ -1,6 +1,6 @@
 ![image](https://github.com/user-attachments/assets/870dd39c-4928-4781-876a-8058a7cdef7b)
 
-Master handler function for comprehensive Forensic Dump and DFIR data collection, with interactive HTML report.
+Master orchestration function for comprehensive Forensic Dump and DFIR data collection, with interactive HTML report and CSV output.
 
 ---
 ## 📋 Parameters
