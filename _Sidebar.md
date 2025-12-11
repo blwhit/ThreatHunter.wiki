@@ -6,7 +6,7 @@
 
 ## 📖 Core Functions
 
-**[Hunt-ForensicDump](Hunt-ForensicDump)**  
+**[Hunt-ForensicDump](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90ForensicDump)**  
 Forensic Collection & Analysis
 
 **[Hunt-Persistence](Hunt-Persistence)**  
