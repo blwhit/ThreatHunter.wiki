@@ -14,33 +14,49 @@ A comprehensive PowerShell toolkit for Digital Forensics and Incident Response (
 ```Hunt-ForensicDump``` : Master orchestration function for comprehensive forensic data collection with interactive HTML reporting and CSV output.  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90ForensicDump)**
 
+***
+
 ### Hunt Persistence
 ```Hunt-Persistence``` : Detect 60+ Windows persistence techniques across registry, services, WMI, scheduled tasks, and file system.  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90Persistence)**
+
+***
 
 ### Parse Logs
 ```Hunt-Logs``` : Fast event log searching with intelligent caching, IOC detection, and offline EVTX analysis.  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90Logs)**
 
+***
+
 ### Search Browsing History
 ```Hunt-Browser``` : Extract and analyze browser history/extensions with BrowsingHistoryView integration and caching.  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90Browser)**
+
+***
 
 ### Hunt with VirusTotal
 ```Hunt-VirusTotal``` : Query VirusTotal API, auto-upload unknown files, and monitor analysis status.  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90VirusTotal)**
 
+***
+
 ### Search the Registry
 ```Hunt-Registry``` : Search registry for strings, enumerate autoruns, and detect Run MRU entries (ClickFix detection).  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90Registry)**
+
+***
 
 ### Hunt through Files
 ```Hunt-Files``` : Hunt for files by time, content, hashes, alternate data streams, and signatures.  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90Files)**
 
+***
+
 ### Enumerate Services
 ```Hunt-Services``` : Enumerate Windows services with svchost DLL resolution and execution analysis.  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90Services)**
+
+***
 
 ### Analyze Tasks
 ```Hunt-Tasks``` : Analyze scheduled tasks with metadata, triggers, and privilege escalation detection.  
@@ -96,6 +112,15 @@ Hunt-Tasks -More
 - **MITRE ATT&CK Mapping** - Persistence techniques mapped to ATT&CK framework
 
 **And More!**
+
+---
+## 📋 Available via PowerShell Gallery:
+
+<img width="764" height="474" alt="image" src="https://github.com/user-attachments/assets/fb2de766-9eab-4521-9a4c-bf5aa375c308" />
+
+
+
+https://www.powershellgallery.com/packages/ThreatHunter/1.0
 
 ---
 
