@@ -62,16 +62,51 @@ A comprehensive PowerShell toolkit for Digital Forensics and Incident Response (
 ```Hunt-Tasks``` : Analyze scheduled tasks with metadata, triggers, and privilege escalation detection.  
 ##### **[Documentation →](https://github.com/blwhit/ThreatHunter/wiki/Hunt%E2%80%90Tasks)**
 
+
+---
+
+## 🔧 Installation
+
+### Option 1 (Recommended): 
+
+#### Install the Module from PS Gallery
+```powershell
+Install-Module ThreatHunter -Force -AllowClobber
+```
+
+#### Install Module for Temporary Usage
+```powershell
+Install-Module ThreatHunter -Scope CurrentUser
+
+# When Done
+Uninstall-Module ThreatHunter
+```
+
+### Option 2: Import the Module from File
+```powershell
+git clone https://github.com/blwhit/ThreatHunter.git
+
+cd .\ThreatHunter\
+
+Import-Module .\ThreatHunter.psd1
+```
+
+### Troubleshooting Errors:
+
+#### Problem- Execution Policy is Blocking Module
+```
+Import-Module : File 'ThreatHunter.psm1' cannot be loaded because running scripts is disabled on this system.
+```
+
+#### Fix- Temporarily set execution policy for the current PowerShell session.
+```powershell
+Set-ExecutionPolicy Unrestricted -Scope Process
+```
+
 ---
 
 ## 🚀 Quick Start
 ```powershell
-# Install the module
-Install-Module ThreatHunter
-
-# Or Import the Module
-Import-Module .\ThreatHunter.psm1
-
 # Run a quick forensic dump (recommended)
 Hunt-ForensicDump -StartDate "3D" -LoadBrowserTool -SkipConfirmation
 
