@@ -37,5 +37,5 @@ VirusTotal integration
 
 ## 🚀 Quick Links
 
-**[How to Install](Home#🚀 Quick Start)**  
-**[Quick Start](Home#🚀 Quick Start)**  
+**[How to Install](Home#-quick-start)**  
+**[Quick Start](Home#-quick-start)**  
