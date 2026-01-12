@@ -67,28 +67,37 @@ A comprehensive PowerShell toolkit for Digital Forensics and Incident Response (
 
 ## 🔧 Installation
 
-### Option 1 (Recommended): 
-
-#### Install the Module from PS Gallery
+### Option 1: Install the Module from PS Gallery
 ```powershell
 Install-Module ThreatHunter -Force -AllowClobber
+
+Import-Module ThreatHunter
 ```
 
 #### Install Module for Temporary Usage
 ```powershell
 Install-Module ThreatHunter -Scope CurrentUser
 
+Import-Module ThreatHunter
+
 # When Done
 Uninstall-Module ThreatHunter
 ```
 
-### Option 2: Import the Module from File
+### Option 2: Install from Git
 ```powershell
 git clone https://github.com/blwhit/ThreatHunter.git
 
 cd .\ThreatHunter\
 
 Import-Module .\ThreatHunter.psd1
+```
+
+### Option 3: Install from Web Request
+```powershell
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/blwhit/ThreatHunter/refs/heads/main/ThreatHunter.psm1" -OutFile "ThreatHunter.psm1"
+
+Import-Module ".\ThreatHunter.psm1"
 ```
 
 ### Troubleshooting Errors:
@@ -102,7 +111,6 @@ Import-Module : File 'ThreatHunter.psm1' cannot be loaded because running script
 ```powershell
 Set-ExecutionPolicy Unrestricted -Scope Process
 ```
-
 ---
 
 ## 🚀 Quick Start
